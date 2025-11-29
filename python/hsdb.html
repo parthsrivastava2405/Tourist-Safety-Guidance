@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SafeTourist - Interactive Smart Safety Monitoring</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+    :root {
+      --primary: #4361ee;
+      --secondary: #3a0ca3;
+      --success: #4cc9f0;
+      --warning: #f6b93b;
+      --danger: #e63946;
+      --light-bg: #f8f9fa;
+      --dark-bg: #212529;
+      --gray: #6c757d;
+      --text-light: #f0f0f0;
+      --text-dark: #212529;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--light-bg);
+      color: var(--text-dark);
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.3s, color 0.3s;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.dark-mode {
+      background-color: var(--dark-bg);
+      color: var(--text-light);
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+
+    header .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+
+    header .logo i {
+      color: var(--success);
+    }
+
+    /* Dark Mode Toggle Button */
+    #darkModeToggle {
+      background: transparent;
+      border: 2px solid white;
+      border-radius: 20px;
+      padding: 6px 20px;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+      transition: background-color 0.3s, color 0.3s;
+      user-select: none;
+    }
+
+    #darkModeToggle:hover {
+      background-color: white;
+      color: var(--primary);
+    }
+
+    /* Main Tabs */
+    .tabs {
+      display: flex;
+      border-bottom: 3px solid var(--primary);
+      background: white;
+      user-select: none;
+      padding-left: 10px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    body.dark-mode .tabs {
+      background: #2a2a2a;
+      border-color: var(--secondary);
+    }
+
+    .tablinks {
+      padding: 12px 18px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text-dark);
+      transition: 0.3s;
+      white-space: nowrap;
+    }
+
+    body.dark-mode .tablinks {
+      color: var(--text-light);
+    }
+
+    .tablinks.active,
+    .tablinks:hover {
+      background: var(--primary);
+      color: white;
+      border-radius: 10px 10px 0 0;
+    }
+
+    /* Tab Content */
+    .tabcontent {
+      padding: 30px 25px 50px;
+      max-width: 1200px;
+      margin: 20px auto 50px;
+      border-radius: 20px;
+      background: white;
+      min-height: 550px;
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.12);
+      transition: background-color 0.3s, color 0.3s;
+      display: none;
+      user-select: text;
+    }
+
+    body.dark-mode .tabcontent {
+      background: #1e1e1e;
+      color: var(--text-light);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.75);
+    }
+
+    .tabcontent.active {
+      display: block;
+    }
+
+    /* Common Headings */
+    h2 {
+      color: var(--primary);
+      margin-bottom: 24px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-weight: 600;
+      font-size: 1rem;
+      user-select: none;
+      border-left: 6px solid;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+    }
+
+    .alert-warning {
+      background: #fff4e5;
+      color: #a45d00;
+      border-color: #ffb100;
+    }
+
+    .alert-info {
+      background: #def6ff;
+      color: #055a8c;
+      border-color: #1696f3;
+    }
+
+    body.dark-mode .alert-warning {
+      background: #6e5500;
+      color: #ffeb7a;
+      border-color: #ffc107;
+    }
+
+    body.dark-mode .alert-info {
+      background: #0d4b76;
+      color: #acd6ff;
+      border-color: #5bc0f8;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 22px;
+      margin-bottom: 45px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #6a89cc, #4a69bd);
+      color: white;
+      padding: 24px 30px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 25px rgba(74, 105, 189, 0.35);
+      user-select: none;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 40px rgba(74, 105, 189, 0.6);
+    }
+
+    .stat-card:nth-child(2) {
+      background: linear-gradient(135deg, #78e08f, #38ada9);
+      box-shadow: 0 8px 25px rgba(56, 173, 169, 0.45);
+    }
+
+    .stat-card:nth-child(3) {
+      background: linear-gradient(135deg, #f8c291, #e55039);
+      box-shadow: 0 8px 25px rgba(229, 80, 57, 0.45);
+    }
+
+    .stat-card:nth-child(4) {
+      background: linear-gradient(135deg, #fd79a8, #e84393);
+      box-shadow: 0 8px 25px rgba(232, 67, 147, 0.45);
+    }
+
+    .stat-value {
+      font-size: 3rem;
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 1.2rem;
+      user-select: text;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stat-label i {
+      font-size: 1.6rem;
+      color: rgba(255, 255, 255, 0.75);
+      user-select: none;
+    }
+
+    /* Chart Cards */
+    .charts-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-bottom: 45px;
+    }
+
+    .chart-card {
+      background: white;
+      border-radius: 20px;
+      padding: 25px 20px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.1);
+      transition: background-color 0.3s, box-shadow 0.3s;
+      user-select: none;
+      cursor: default;
+    }
+
+    body.dark-mode .chart-card {
+      background: #2c2c2c;
+      box-shadow: 0 6px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .chart-title {
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      user-select: none;
+      font-weight: 700;
+    }
+
+    body.dark-mode .chart-title {
+      color: var(--success);
+    }
+
+    /* Contact Cards & Activity List */
+    .contact-card {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 15px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      user-select: text;
+    }
+
+    body.dark-mode .contact-card {
+      background: #3f3f3f;
+      color: var(--text-light);
+    }
+
+    .contact-card:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .contact-avatar {
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      font-weight: 800;
+      font-size: 1.4rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+      transition: background-color 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    /* Contact Details */
+    .contact-info {
+      flex: 1;
+      user-select: text;
+    }
+
+    .contact-name {
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .contact-relation {
+      font-size: 0.95rem;
+      color: var(--gray);
+      transition: color 0.3s ease;
+    }
+
+    body.dark-mode .contact-relation {
+      color: #bbb;
+    }
+
+    /* Action Buttons */
+    .contact-actions {
+      display: flex;
+      gap: 14px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .action-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--light-bg);
+      color: var(--dark-bg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 1.1rem;
+    }
+
+    .action-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Form Styling */
+    .form-group {
+      margin-bottom: 18px;
+      user-select: text;
+    }
+
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 6px;
+      user-select: text;
+    }
+
+    input,
+    textarea {
+      font-size: 1rem;
+      width: 100%;
+      padding: 12px 15px;
+      border: 1.8px solid #ddd;
+      border-radius: 14px;
+      transition: border-color 0.3s ease;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      user-select: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--secondary);
+    }
+
+    /* Map and Search */
+    #search-container {
+      position: relative;
+      max-width: 480px;
+      margin-bottom: 25px;
+    }
+
+    #search-input {
+      width: 100%;
+      padding: 12px 50px 12px 18px;
+      font-size: 1.1rem;
+      border: 3px solid var(--primary);
+      border-radius: 30px;
+      box-shadow: 0 4px 15px rgba(67, 97, 238, 0.4);
+      font-weight: 600;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    #search-input:focus {
+      border-color: var(--secondary);
+      box-shadow: 0 6px 20px rgba(58, 12, 163, 0.6);
+      outline: none;
+    }
+
+    #search-icon {
+      position: absolute;
+      top: 50%;
+      right: 20px;
+      transform: translateY(-50%);
+      font-size: 1.6rem;
+      color: var(--primary);
+      user-select: none;
+    }
+
+    body.dark-mode #search-input {
+      background-color: #312f41;
+      border-color: var(--secondary);
+      box-shadow: 0 6px 20px rgba(58, 12, 163, 0.8);
+      color: var(--text-light);
+    }
+
+    body.dark-mode #search-icon {
+      color: var(--secondary);
+    }
+
+    #map {
+      width: 100%;
+      height: 460px;
+      border-radius: 20px;
+      box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+      user-select: none;
+    }
+
+    /* Nearby recommended places */
+    .nearby-places {
+      margin-top: 28px;
+      max-width: 480px;
+      user-select: none;
+    }
+
+    .nearby-places h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      margin-bottom: 20px;
+      color: var(--primary);
+    }
+
+    .place-card {
+      background: var(--light-bg);
+      border-radius: 15px;
+      margin-bottom: 15px;
+      padding: 18px 25px;
+      box-shadow: 0 6px 18px rgba(67, 97, 238, 0.15);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.1rem;
+      transition: background-color 0.3s ease;
+      color: var(--text-dark);
+    }
+
+    .place-card.safe {
+      border-left: 8px solid var(--success);
+    }
+
+    .place-card.moderate {
+      border-left: 8px solid var(--warning);
+    }
+
+    .place-card.danger {
+      border-left: 8px solid var(--danger);
+    }
+
+    .place-card:hover {
+      background-color: var(--primary);
+      color: white;
+      box-shadow: 0 9px 30px rgba(67, 97, 238, 0.45);
+    }
+
+    body.dark-mode .place-card {
+      background-color: #393939;
+      color: var(--text-light);
+      box-shadow: none;
+    }
+
+    body.dark-mode .place-card:hover {
+      background-color: var(--secondary);
+      box-shadow: 0 9px 30px rgba(58, 12, 163, 0.6);
+    }
+
+    .place-status {
+      padding: 6px 20px;
+      border-radius: 22px;
+      color: white;
+      font-size: 1rem;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      user-select: none;
+    }
+
+    .safe .emoji,
+    .moderate .emoji,
+    .danger .emoji {
+      font-size: 1.4rem;
+      user-select: none;
+    }
+
+    .safe .place-status {
+      background-color: var(--success);
+    }
+
+    .moderate .place-status {
+      background-color: var(--warning);
+    }
+
+    .danger .place-status {
+      background-color: var(--danger);
+    }
+
+    /* SOS Button */
+    .sos-button {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(to bottom, var(--danger), #c1121f);
+      color: white;
+      font-size: 2.2rem;
+      font-weight: 900;
+      box-shadow: 0 6px 30px rgba(230, 57, 70, 0.6);
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      animation: pulse 2.5s infinite;
+    }
+
+    .sos-button:hover {
+      transform: scale(1.15);
+      box-shadow: 0 12px 45px rgba(230, 57, 70, 0.9);
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.05);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    /* Scrollbar for tabs navigation for small screens */
+    .tabs::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .tabs::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header role="banner">
+    <div class="logo"><i class="fas fa-shield-alt"></i> SafeTourist</div>
+    <button id="darkModeToggle" aria-label="Toggle Dark Mode">🌙 Dark Mode</button>
+  </header>
+
+  <!-- Tabs Navigation -->
+  <nav class="tabs" role="tablist" aria-label="Main Navigation Tabs">
+    <button class="tablinks active" role="tab" aria-selected="true" tabindex="0" aria-controls="home" id="tab-home"
+      onclick="openTab(event, 'home')">🏠 Home</button>
+    <button class="tablinks" role="tab" aria-selected="false" tabindex="-1" aria-controls="dashboard" id="tab-dashboard"
+      onclick="openTab(event, 'dashboard')">📊 Dashboard</button>
+    <button class="tablinks" role="tab" aria-selected="false" tabindex="-1" aria-controls="kyc" id="tab-kyc"
+      onclick="openTab(event, 'kyc')">🆔 KYC & ID</button>
+    <button class="tablinks" role="tab" aria-selected="false" tabindex="-1" aria-controls="maps" id="tab-maps"
+      onclick="openTab(event, 'maps')">🗺️ Maps</button>
+    <button class="tablinks" role="tab" aria-selected="false" tabindex="-1" aria-controls="evidence" id="tab-evidence"
+      onclick="openTab(event, 'evidence')">📸 Evidence</button>
+    <button class="tablinks" role="tab" aria-selected="false" tabindex="-1" aria-controls="contacts" id="tab-contacts"
+      onclick="openTab(event, 'contacts')">📞 Contacts</button>
+    <button class="tablinks" role="tab" aria-selected="false" tabindex="-1" aria-controls="analytics" id="tab-analytics"
+      onclick="openTab(event, 'analytics')">📈 Analytics</button>
+  </nav>
+
+  <!-- Home Tab -->
+  <section id="home" class="tabcontent active" role="tabpanel" aria-labelledby="tab-home">
+    <h2>Welcome to SafeTourist! 🎉</h2>
+    <p>Your smart travel companion for safe and fun journeys worldwide.</p>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">12,458</div>
+        <div class="stat-label">👥 Active Tourists</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">47</div>
+        <div class="stat-label">🚨 SOS Activations Today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">8.2 min</div>
+        <div class="stat-label">⏱️ Avg Response Time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">84%</div>
+        <div class="stat-label">🛡️ Safe Zones</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard Tab -->
+  <section id="dashboard" class="tabcontent" role="tabpanel" aria-labelledby="tab-dashboard">
+    <h2>📊 Tourist Safety Dashboard</h2>
+    <div class="alert alert-warning"><i class="fas fa-exclamation-triangle"></i> You are currently in a moderate risk area.
+      Stay alert and avoid isolated areas after dark.</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">94%</div>
+        <div class="stat-label">🛡️ Safety Score</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">12</div>
+        <div class="stat-label">📅 Days in India</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">3</div>
+        <div class="stat-label">🔔 Geo-fence Alerts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">28°C</div>
+        <div class="stat-label">🌡️ Current Temperature</div>
+      </div>
+    </div>
+    <div class="charts-container">
+      <div class="chart-card">
+        <div class="chart-title"><i class="fas fa-chart-line"></i> Safety Trends in Current City</div>
+        <canvas id="safetyChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><i class="fas fa-map-marked-alt"></i> Risk Distribution</div>
+        <canvas id="riskChart"></canvas>
+      </div>
+    </div>
+    <!-- Recent Activity -->
+    <div class="chart-card">
+      <div class="chart-title"><i class="fas fa-history"></i> Recent Activity</div>
+      <div class="activity-list">
+        <div class="contact-card">
+          <div class="contact-avatar" style="background: #4cc9f0;"><i class="fas fa-map-marker-alt"></i></div>
+          <div class="contact-info">
+            <div class="contact-name">Entered Moderate Risk Zone</div>
+            <div class="contact-relation">Market Area, Delhi • 2 hours ago</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-avatar" style="background: #78e08f;"><i class="fas fa-check-circle"></i></div>
+          <div class="contact-info">
+            <div class="contact-name">Safety Check-in Completed</div>
+            <div class="contact-relation">Hotel SafeStay • 5 hours ago</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-avatar" style="background: #f72585;"><i class="fas fa-bell"></i></div>
+          <div class="contact-info">
+            <div class="contact-name">Weather Alert: Heavy Rain Expected</div>
+            <div class="contact-relation">Regional Alert • 1 day ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KYC Tab -->
+  <section id="kyc" class="tabcontent" role="tabpanel" aria-labelledby="tab-kyc">
+    <h2>🆔 KYC & Digital ID</h2>
+    <div class="alert alert-info"><i class="fas fa-info-circle"></i> Your digital ID is verified and active. Expires on 15 Dec
+      2023.</div>
+
+    <div class="chart-card" style="margin-bottom:40px;">
+      <div class="id-card"
+        style="background: linear-gradient(135deg, #4a69bd, #1e3799); color: white; padding: 25px; border-radius: 20px;">
+        <h3>SafeTourist Digital ID</h3>
+        <div style="display:flex; gap: 30px; align-items: center;">
+          <div style="width: 130px; height: 130px; background: #78e08f; border-radius: 14px; display:flex; justify-content: center; align-items: center; font-size: 5rem;">
+            <i class="fas fa-user"></i>
+          </div>
+          <div>
+            <p><strong>Full Name:</strong> John Smith</p>
+            <p><strong>ID Number:</strong> ST20235678</p>
+            <p><strong>Nationality:</strong> United States</p>
+            <p><strong>Passport No:</strong> US789456123</p>
+            <p><strong>Issue Date:</strong> 01 Nov 2023</p>
+            <p><strong>Expiry Date:</strong> 15 Dec 2023</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title"><i class="fas fa-user-edit"></i> Update KYC Information</div>
+      <form class="kyc-form" id="kycForm">
+        <div class="form-group">
+          <label for="fullName">Full Name <i class="fas fa-user"></i></label>
+          <input type="text" id="fullName" class="form-control" value="John Smith" />
+        </div>
+        <div class="form-group">
+          <label for="passport">Passport Number <i class="fas fa-passport"></i></label>
+          <input type="text" id="passport" class="form-control" value="US789456123" />
+        </div>
+        <div class="form-group">
+          <label for="nationality">Nationality <i class="fas fa-globe"></i></label>
+          <input type="text" id="nationality" class="form-control" value="United States" />
+        </div>
+        <div class="form-group">
+          <label for="dob">Date of Birth <i class="fas fa-birthday-cake"></i></label>
+          <input type="date" id="dob" class="form-control" value="1985-06-15" />
+        </div>
+        <div class="form-group">
+          <label for="address">Address in India <i class="fas fa-map-marker-alt"></i></label>
+          <input type="text" id="address" class="form-control" value="Hotel SafeStay, Connaught Place, New Delhi" />
+        </div>
+        <div class="form-group">
+          <label for="itinerary">Travel Itinerary <i class="fas fa-route"></i></label>
+          <textarea id="itinerary" class="form-control" rows="4">Delhi (1-10 Nov) → Agra (11-13 Nov) → Jaipur (14-20 Nov) → Goa (21-30 Nov)</textarea>
+        </div>
+        <button type="submit" class="btn-primary">Update Information <i class="fas fa-save"></i></button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Maps Tab -->
+  <section id="maps" class="tabcontent" role="tabpanel" aria-labelledby="tab-maps">
+    <h2>🗺️ Safety Maps & Zones</h2>
+    <div id="search-container">
+      <input id="search-input" type="text" placeholder="Search any location in India... 🇮🇳"
+        aria-label="Search location in India" autocomplete="off" />
+      <i id="search-icon" class="fas fa-search"></i>
+    </div>
+    <div id="map" aria-label="Interactive safety map of India"></div>
+
+    <div class="nearby-places">
+      <h3>🌟 Nearby Recommended Places</h3>
+      <div class="place-card safe">
+        <span>🏨 Hotel SafeStay</span>
+        <span class="place-status safe"><span class="emoji">✅</span> Safe Zone</span>
+      </div>
+      <div class="place-card moderate">
+        <span>🏰 Red Fort</span>
+        <span class="place-status moderate"><span class="emoji">⚠️</span> Moderate Risk</span>
+      </div>
+      <div class="place-card danger">
+        <span>🏙️ Chandni Chowk</span>
+        <span class="place-status danger"><span class="emoji">❌</span> High Risk Today</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Evidence Tab -->
+  <section id="evidence" class="tabcontent" role="tabpanel" aria-labelledby="tab-evidence">
+    <h2>📸 Evidence & Recorded Footage</h2>
+    <div class="alert alert-info"><i class="fas fa-info-circle"></i> All evidence is securely stored on blockchain and can be
+      used for official purposes.</div>
+    <p>Content coming soon...</p>
+  </section>
+
+  <!-- Contacts Tab -->
+  <section id="contacts" class="tabcontent" role="tabpanel" aria-labelledby="tab-contacts">
+    <h2>📞 Emergency Contacts</h2>
+    <div class="alert alert-warning"><i class="fas fa-exclamation-triangle"></i> In case of emergency, your contacts will be
+      notified automatically when you press SOS.</div>
+    <p>Content coming soon...</p>
+  </section>
+
+  <!-- Analytics Tab -->
+  <section id="analytics" class="tabcontent" role="tabpanel" aria-labelledby="tab-analytics">
+    <h2>📈 Safety Analytics & Trends</h2>
+    <p>Content coming soon...</p>
+  </section>
+
+  <!-- SOS Button -->
+  <button class="sos-button" aria-label="Emergency SOS Button">🚨 SOS</button>
+
+  <!-- Google Maps API -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=places"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    // Initialize Google Map and Places SearchBox
+    let map;
+    let markers = [];
+    function initMap() {
+      const india = { lat: 20.5937, lng: 78.9629 };
+      map = new google.maps.Map(document.getElementById("map"), {
+        center: india,
+        zoom: 5,
+        disableDefaultUI: false,
+        zoomControl: true,
+        streetViewControl: false,
+        fullscreenControl: true,
+      });
+
+      const input = document.getElementById("search-input");
+      const searchBox = new google.maps.places.SearchBox(input);
+
+      // Restrict results to India bounds
+      const indiaBounds = new google.maps.LatLngBounds(
+        new google.maps.LatLng(6.55, 68.11),
+        new google.maps.LatLng(35.67, 97.4)
+      );
+      searchBox.setBounds(indiaBounds);
+
+      // Bias the SearchBox results within India
+      map.addListener("bounds_changed", () => {
+        searchBox.setBounds(map.getBounds());
+      });
+
+      // Listen for place selection
+      searchBox.addListener("places_changed", () => {
+        const places = searchBox.getPlaces();
+        if (places.length == 0) return;
+
+        // Clear out old markers
+        markers.forEach((m) => m.setMap(null));
+        markers = [];
+
+        // For each place, get info and add marker
+        const bounds = new google.maps.LatLngBounds();
+        places.forEach(place => {
+          if (!place.geometry) return;
+          const marker = new google.maps.Marker({
+            map,
+            position: place.geometry.location,
+            animation: google.maps.Animation.DROP,
+            title: place.name,
+            icon: {
+              url: 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png'
+            }
+          });
+          markers.push(marker);
+
+          if (place.geometry.viewport) {
+            bounds.union(place.geometry.viewport);
+          } else {
+            bounds.extend(place.geometry.location);
+          }
+        });
+        map.fitBounds(bounds);
+      });
+    }
+
+    // Initialize charts (dummy data shown for Dashboard)
+    function initCharts() {
+      // Safety Trends
+      const ctxSafety = document.getElementById('safetyChart').getContext('2d');
+      new Chart(ctxSafety, {
+        type: 'line',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          datasets: [{
+            label: "Safety Index",
+            data: [72, 75, 78, 82, 85, 83, 87, 89, 88, 90, 94, 96],
+            borderColor: "#4361ee",
+            backgroundColor: "rgba(67, 97, 238, 0.2)",
+            fill: true,
+            tension: 0.3,
+            pointRadius: 5,
+            pointHoverRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: { y: { min: 60, max: 100 } }
+        }
+      });
+
+      // Risk Distribution
+      const ctxRisk = document.getElementById('riskChart').getContext('2d');
+      new Chart(ctxRisk, {
+        type: 'doughnut',
+        data: {
+          labels: ['Safe', 'Moderate', 'High Risk'],
+          datasets: [{
+            data: [65, 25, 10],
+            backgroundColor: [ '#78e08f','#f6b93b','#e63946' ]
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    // Tab switching
+    function openTab(evt, tabName) {
+      const tabcontents = document.querySelectorAll('.tabcontent');
+      tabcontents.forEach(tc => {
+        tc.classList.remove('active');
+        tc.style.display = 'none';
+      });
+      const tablinks = document.querySelectorAll('.tablinks');
+      tablinks.forEach(tl => {
+        tl.classList.remove('active');
+        tl.setAttribute('aria-selected', 'false');
+        tl.setAttribute('tabindex', '-1');
+      });
+
+      document.getElementById(tabName).style.display = 'block';
+      document.getElementById(tabName).classList.add('active');
+      evt.currentTarget.classList.add('active');
+      evt.currentTarget.setAttribute('aria-selected', 'true');
+      evt.currentTarget.setAttribute('tabindex', '0');
+      evt.currentTarget.focus();
+
+      // Initialize charts only on Dashboard tab for efficiency
+      if(tabName === 'dashboard') {
+        initCharts();
+      }
+    }
+
+    // Dark mode toggle
+    const darkModeToggle = document.getElementById("darkModeToggle");
+    darkModeToggle.addEventListener('click', () => {
+      document.body.classList.toggle("dark-mode");
+      darkModeToggle.textContent = document.body.classList.contains("dark-mode") ? "☀️ Light Mode" : "🌙 Dark Mode";
+    });
+
+    // SOS Button functionality
+    document.querySelector(".sos-button").addEventListener('click', () => {
+      if (confirm("🚨 Are you sure you want to activate emergency SOS? This will notify authorities and your emergency contacts.")) {
+        alert("✅ SOS activated! Authorities have been notified with your location. Help is on the way.");
+        // In real app, location data would be sent here
+      }
+    });
+
+    // Initial setup: show Home, init map
+    window.addEventListener('load', () => {
+      document.querySelectorAll(".tabcontent").forEach(tc => tc.style.display = "none");
+      document.querySelector(".tabcontent.active").style.display = "block";
+      initMap();
+    });
+  </script>
+</body>
+
+</html>
